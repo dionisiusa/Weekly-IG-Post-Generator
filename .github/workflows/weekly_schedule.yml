@@ -1,0 +1,34 @@
+name: Weekly Property IG Post Generator
+
+on:
+  schedule:
+    - cron: "0 1 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate-weekly-posts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run IG Post Generator
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python main.py
+
+      - name: Commit generated drafts to repo
+        run: |
+          git config user.name "99Group Content Bot"
+          git config user.email "bot@99group.local"
+          git add output/
+          git diff --quiet && git diff --staged --quiet || git commit -m "chore: generate weekly IG carousel drafts"
+          git push
